@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+
+    <!--
+    README.md
+
+    # Simple Calculator
+
+    A clean, user-friendly, single-page web application for basic arithmetic operations.
+    This project is a self-contained HTML file with embedded CSS and JavaScript,
+    demonstrating a functional and professional-looking calculator.
+
+    ## Features
+
+    - **Basic Operations:** Addition, Subtraction, Multiplication, and Division.
+    - **Intuitive Interface:** A standard calculator layout that is easy to use.
+    - **Clear Display:** Large, easy-to-read display for numbers and results.
+    - **Responsive Design:** The layout adapts to different screen sizes.
+    - **Error Handling:** Gracefully handles invalid operations like division by zero.
+    - **Zero Dependencies:** Built with vanilla HTML, CSS, and JavaScript. No external libraries needed.
+
+    ## How to Use
+
+    1. Open this HTML file in any modern web browser.
+    2. Click the number buttons to input your numbers.
+    3. Click an operator button (+, -, ×, ÷).
+    4. Input the second number.
+    5. Click the equals button (=) to see the result.
+    6. Click the 'C' button to clear the current input and start a new calculation.
+
+    ## Deployment
+
+    This is a single-file application. It can be deployed on any static web host,
+    including GitHub Pages, by simply uploading this `index.html` file.
+
+    ---
+
+    MIT License
+
+    Copyright (c) 2024
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+    THE SOFTWARE.
+    -->
+
+    <style>
+        :root {
+            --bg-color: #f0f0f0;
+            --calc-bg: #22252D;
+            --display-bg: #292D36;
+            --btn-bg: #272B33;
+            --btn-operator-bg: #FF9F0A;
+            --btn-special-bg: #616161;
+            --text-color: #FFFFFF;
+            --text-operator-color: #FFFFFF;
+            --text-special-color: #FFFFFF;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-color);
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 320px;
+            background-color: var(--calc-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #display {
+            background-color: var(--display-bg);
+            color: var(--text-color);
+            font-size: 3.5rem;
+            font-weight: 300;
+            text-align: right;
+            padding: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            border: none;
+            min-height: 100px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background-color: #3a3f4c;
+        }
+
+        .btn {
+            background-color: var(--btn-bg);
+            color: var(--text-color);
+            border: none;
+            font-size: 1.5rem;
+            padding: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-tap-highlight-color: transparent; /* Remove tap highlight on mobile */
+        }
+
+        .btn:active {
+            filter: brightness(1.2);
+        }
+        
+        .btn.operator {
+            background-color: var(--btn-operator-bg);
+            color: var(--text-operator-color);
+            font-size: 2rem;
+        }
+
+        .btn.special {
+            background-color: var(--btn-special-bg);
+            color: var(--text-special-color);
+        }
+
+        .btn.zero {
+            grid-column: span 2;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div id="display">0</div>
+        <div class="buttons">
+            <button class="btn special" data-action="clear">C</button>
+            <button class="btn special" data-action="negate">+/-</button>
+            <button class="btn special" data-action="percent">%</button>
+            <button class="btn operator" data-operator="divide">÷</button>
+
+            <button class="btn" data-number="7">7</button>
+            <button class="btn" data-number="8">8</button>
+            <button class="btn" data-number="9">9</button>
+            <button class="btn operator" data-operator="multiply">×</button>
+
+            <button class="btn" data-number="4">4</button>
+            <button class="btn" data-number="5">5</button>
+            <button class="btn" data-number="6">6</button>
+            <button class="btn operator" data-operator="subtract">−</button>
+
+            <button class="btn" data-number="1">1</button>
+            <button class="btn" data-number="2">2</button>
+            <button class="btn" data-number="3">3</button>
+            <button class="btn operator" data-operator="add">+</button>
+
+            <button class="btn zero" data-number="0">0</button>
+            <button class="btn" data-action="decimal">.</button>
+            <button class="btn operator" data-action="equals">=</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const display = document.getElementById('display');
+            const buttonsContainer = document.querySelector('.buttons');
+
+            let firstValue = null;
+            let operator = null;
+            let waitingForSecondValue = false;
+            let displayValue = '0';
+
+            function updateDisplay() {
+                display.textContent = displayValue;
+            }
+
+            function inputDigit(digit) {
+                if (waitingForSecondValue) {
+                    displayValue = digit;
+                    waitingForSecondValue = false;
+                } else {
+                    displayValue = displayValue === '0' ? digit : displayValue + digit;
+                }
+            }
+
+            function inputDecimal() {
+                if (!displayValue.includes('.')) {
+                    displayValue += '.';
+                }
+            }
+
+            function handleOperator(nextOperator) {
+                const inputValue = parseFloat(displayValue);
+
+                if (operator && waitingForSecondValue) {
+                    operator = nextOperator;
+                    return;
+                }
+
+                if (firstValue === null) {
+                    firstValue = inputValue;
+                } else if (operator) {
+                    const result = calculate(firstValue, inputValue, operator);
+                    if (result === 'Error') {
+                        displayValue = 'Error';
+                        updateDisplay();
+                        resetCalculatorState();
+                        displayValue = 'Error'; // Keep error message after reset attempt
+                        return;
+                    }
+                    displayValue = `${parseFloat(result.toPrecision(12))}`;
+                    firstValue = result;
+                }
+
+                waitingForSecondValue = true;
+                operator = nextOperator;
+                updateDisplay();
+            }
+
+            function calculate(a, b, op) {
+                switch (op) {
+                    case 'add':
+                        return a + b;
+                    case 'subtract':
+                        return a - b;
+                    case 'multiply':
+                        return a * b;
+                    case 'divide':
+                        if (b === 0) {
+                            return 'Error';
+                        }
+                        return a / b;
+                    default:
+                        return b;
+                }
+            }
+            
+            function resetCalculatorState() {
+                displayValue = '0';
+                firstValue = null;
+                operator = null;
+                waitingForSecondValue = false;
+            }
+
+            function clearCalculator() {
+                resetCalculatorState();
+                updateDisplay();
+            }
+
+            function handleAction(action) {
+                switch (action) {
+                    case 'clear':
+                        clearCalculator();
+                        break;
+                    case 'decimal':
+                        inputDecimal();
+                        updateDisplay();
+                        break;
+                    case 'equals':
+                        handleOperator(operator);
+                        waitingForSecondValue = true; // allow new calculations
+                        operator = null; // reset operator
+                        break;
+                    case 'negate':
+                        displayValue = (parseFloat(displayValue) * -1).toString();
+                        updateDisplay();
+                        break;
+                    case 'percent':
+                        displayValue = (parseFloat(displayValue) / 100).toString();
+                        updateDisplay();
+                        break;
+                }
+            }
+
+
+            buttonsContainer.addEventListener('click', (event) => {
+                const { target } = event;
+                if (!target.matches('button')) {
+                    return;
+                }
+
+                if (displayValue === 'Error') {
+                    clearCalculator();
+                }
+
+                const { number, operator: op, action } = target.dataset;
+
+                if (number) {
+                    inputDigit(number);
+                    updateDisplay();
+                } else if (op) {
+                    handleOperator(op);
+                } else if (action) {
+                    handleAction(action);
+                }
+            });
+
+            // Initialize display
+            updateDisplay();
+        });
+    </script>
+
+</body>
+</html>
